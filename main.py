@@ -11,6 +11,14 @@ from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QLineEdit, QPushButto
 # Import Qt tools for setting text alignment
 from PyQt5.QtCore import Qt
 
+# Choose an emoji font that exists on the current operating system
+if sys.platform == "darwin":
+    EMOJI_FONT = "Apple Color Emoji"
+elif sys.platform == "win32":
+    EMOJI_FONT = "Segoe UI Emoji"
+else:
+    EMOJI_FONT = "Noto Color Emoji"
+
 # Define the weather app window by inheriting from QWidget
 class WeatherApp(QWidget):
     def __init__(self):
@@ -90,12 +98,12 @@ class WeatherApp(QWidget):
                     }
                     QLabel#emoji_label{
                         font-size: 100px;
-                        font-family: Apple Color emoji;  /* change to 'Segoe UI emoji' if using Windows OS */
+                        font-family: "EMOJI_FONT_PLACEHOLDER";
                     }
                     QLabel#description_label{
                         font-size: 50px;
                     }
-                            """)
+                            """.replace("EMOJI_FONT_PLACEHOLDER", EMOJI_FONT))
 
         # Connect the button click to the method that retrieves weather data
         self.get_weather_button.clicked.connect(self.get_weather)
@@ -112,12 +120,13 @@ class WeatherApp(QWidget):
         # Read the city name entered by the user
         city = self.city_input.text()
 
-        # Build the API URL using the city name and API key
-        url = f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={api_key}"
+        # Define the API endpoint and let requests URL-encode the query parameters
+        url = "https://api.openweathermap.org/data/2.5/weather"
+        params = {"q": city, "appid": api_key}
 
         try:
-            # Send a GET request to the OpenWeatherMap API
-            response = requests.get(url)
+            # Send a GET request to the OpenWeatherMap API (give up after 10 seconds)
+            response = requests.get(url, params=params, timeout=10)
 
             # Raise an HTTPError if the response reports an unsuccessful status
             response.raise_for_status()
@@ -235,7 +244,7 @@ class WeatherApp(QWidget):
             return "☀️"
 
         # Return a cloud emoji for cloudy weather codes
-        elif weather_id <= 804:
+        elif 801 <= weather_id <= 804:
             return "☁️"
 
         # Return an empty string if no matching weather code is found
