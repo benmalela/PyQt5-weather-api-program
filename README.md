@@ -19,7 +19,7 @@ A desktop weather application built with Python and PyQt5. Enter a city name to 
 Install the required packages with:
 
 ```bash
-pip install PyQt5 requests
+pip install -r requirements.txt
 ```
 
 ## API Key Setup
@@ -28,7 +28,25 @@ This program uses the OpenWeatherMap API.
 
 1. Create an account at <https://openweathermap.org/>.
 2. Generate an API key.
-3. Replace the `api_key` value in `main.py` with your API key.
+3. Set the key as an environment variable instead of placing it in source code.
+
+macOS or Linux:
+
+```bash
+export OPENWEATHER_API_KEY="your-api-key"
+```
+
+Windows Command Prompt:
+
+```bat
+set OPENWEATHER_API_KEY=your-api-key
+```
+
+Windows PowerShell:
+
+```powershell
+$env:OPENWEATHER_API_KEY="your-api-key"
+```
 
 ## Running the App
 

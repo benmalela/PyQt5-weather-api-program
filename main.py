@@ -1,5 +1,6 @@
 # Import the system module for command-line arguments and app exit handling
 import sys
+import os
 
 # Import the requests package for sending HTTP requests to the weather API
 import requests
@@ -100,8 +101,13 @@ class WeatherApp(QWidget):
         self.get_weather_button.clicked.connect(self.get_weather)
 
     def get_weather(self):
-        # Store the API key used to authenticate with OpenWeatherMap
-        api_key = "YOUR_API_KEY_HERE"
+        # Read the API key from an environment variable instead of storing it in source code
+        api_key = os.getenv("OPENWEATHER_API_KEY")
+
+        # Stop and explain if the API key has not been configured
+        if not api_key:
+            self.display_error("Missing API key:\nSet OPENWEATHER_API_KEY")
+            return
 
         # Read the city name entered by the user
         city = self.city_input.text()
