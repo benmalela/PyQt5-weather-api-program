@@ -25,11 +25,15 @@ class WeatherApp(QWidget):
         # Initialize the parent QWidget class
         super().__init__()
 
-        # Create the label that prompts the user to enter a city
-        self.city_label = QLabel("Enter city name: ", self)
+        # Create labels that prompt the user to enter a city and country code
+        self.city_label = QLabel("Enter city name:", self)
+        self.country_code_label = QLabel("Enter country code (e.g. GB):", self)
 
-        # Create a text box where the city name will be entered
+        # Create text boxes for the city name and country code
         self.city_input = QLineEdit(self)
+        self.country_code_input = QLineEdit(self)
+        self.city_input.setPlaceholderText("e.g. London")
+        self.country_code_input.setPlaceholderText("e.g. GB")
 
         # Create the button that starts the weather request
         self.get_weather_button = QPushButton("Get weather", self)
@@ -49,9 +53,11 @@ class WeatherApp(QWidget):
         # Create a vertical layout to stack the interface elements
         vbox = QVBoxLayout()
 
-        # Add the city prompt, input box, button, and weather labels to the layout
+        # Add the location prompts, input boxes, button, and weather labels to the layout
         vbox.addWidget(self.city_label)
         vbox.addWidget(self.city_input)
+        vbox.addWidget(self.country_code_label)
+        vbox.addWidget(self.country_code_input)
         vbox.addWidget(self.get_weather_button)
         vbox.addWidget(self.temperature_label)
         vbox.addWidget(self.emoji_label)
@@ -60,9 +66,11 @@ class WeatherApp(QWidget):
         # Apply the vertical layout to this weather window
         self.setLayout(vbox)
 
-        # Center the text inside each label and the city input box
+        # Center the text inside the prompts, input boxes, and weather labels
         self.city_label.setAlignment(Qt.AlignCenter)
         self.city_input.setAlignment(Qt.AlignCenter)
+        self.country_code_label.setAlignment(Qt.AlignCenter)
+        self.country_code_input.setAlignment(Qt.AlignCenter)
         self.temperature_label.setAlignment(Qt.AlignCenter)
         self.emoji_label.setAlignment(Qt.AlignCenter)
         self.description_label.setAlignment(Qt.AlignCenter)
@@ -70,6 +78,8 @@ class WeatherApp(QWidget):
         # Give each widget a unique object name so its style can be targeted by CSS
         self.city_label.setObjectName("city_label")
         self.city_input.setObjectName("city_input")
+        self.country_code_label.setObjectName("country_code_label")
+        self.country_code_input.setObjectName("country_code_input")
         self.get_weather_button.setObjectName("get_weather_button")
         self.temperature_label.setObjectName("temperature_label")
         self.emoji_label.setObjectName("emoji_label")
@@ -85,7 +95,11 @@ class WeatherApp(QWidget):
                         font-size: 40px;
                         font-style: italic;
                     }
-                    QLineEdit#city_input{
+                    QLabel#country_code_label{
+                        font-size: 40px;
+                        font-style: italic;
+                    }
+                    QLineEdit#city_input, QLineEdit#country_code_input{
                         font-size: 40px;
                         padding: 5px;
                     }
@@ -117,12 +131,17 @@ class WeatherApp(QWidget):
             self.display_error("Missing API key:\nSet OPENWEATHER_API_KEY")
             return
 
-        # Read the city name entered by the user
-        city = self.city_input.text()
+        # Read the city name and country code entered by the user
+        city = self.city_input.text().strip()
+        country_code = self.country_code_input.text().strip().upper()
+
+        if not city or not country_code:
+            self.display_error("Please enter both a city and country code")
+            return
 
         # Define the API endpoint and let requests URL-encode the query parameters
         url = "https://api.openweathermap.org/data/2.5/weather"
-        params = {"q": city, "appid": api_key}
+        params = {"q": f"{city},{country_code}", "appid": api_key}
 
         try:
             # Send a GET request to the OpenWeatherMap API (give up after 10 seconds)
